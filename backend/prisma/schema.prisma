@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User (Benutzer)
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  password_hash String
+  name String
+  created_at DateTime @default(now())
+
+  //Beziehungen
+  templates        WorkoutTemplate[]
+  sessions         WorkoutSession[]
+  custom_exercises Exercise[]
+}
+
+model Exercise {
+  id String @id @default(uuid())
+  name String
+  muscle_group String
+  equipment String
+  
+  created_by_user_id String?
+  createdBy User? @relation(fields: [created_by_user_id], references: [id])
+
+  plan_exercises PlanExercises[]
+  workout_sets WorkoutSet[]
+}
+
+model WorkoutTemplate{
+  id String @id @default(uuid())
+  name String
+  
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
+
+  plan_exercises PlanExercise[]
+  sessions WorkoutSession[]
+
+}
+
+model PlanExercise{
+  id String @id @default(uuid())
+  sort_oder Int
+  target_sets Int
+  targets_reps String
+
+  template_id String
+  template WorkoutTemplate @relation(fields: [template_id], references: [id])
+
+  exercise_id String
+  exercise Exercise @relation(fields: [exercise_id], references: [id])
+
+}
+
+model WorkoutSession{
+  id String @id @default(uuid())
+  start_time DateTime @default(now())
+  end_Time DateTime?
+
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
+
+  template_id String?
+  template WorkoutTemplate @relation(fields: [template_id], references: [id])
+  
+}
