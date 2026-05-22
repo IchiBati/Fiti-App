@@ -36,7 +36,7 @@ model Exercise {
   created_by_user_id String?
   createdBy User? @relation(fields: [created_by_user_id], references: [id])
 
-  plan_exercises PlanExercises[]
+  plan_exercises PlanExercise[]
   workout_sets WorkoutSet[]
 }
 
@@ -75,6 +75,20 @@ model WorkoutSession{
   user User @relation(fields: [user_id], references: [id])
 
   template_id String?
-  template WorkoutTemplate @relation(fields: [template_id], references: [id])
-  
+  template WorkoutTemplate? @relation(fields: [template_id], references: [id])
+
+  sets WorkoutSet[]
+}
+
+model WorkoutSet{
+  id String @id @default(uuid())
+  weight Float
+  reps Int
+  is_warmup Boolean @default(false)
+
+  session_id String
+  session WorkoutSession @relation(fields: [session_id], references: [id])
+
+  exercise_id String
+  exercise Exercise @relation(fields: [exercise_id], references: [id])
 }
